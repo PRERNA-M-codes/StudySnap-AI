@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudySnap AI - EdTech Quiz & Flashcard Platform</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Background Glow Accents -->
+  <div class="bg-glow glow-1"></div>
+  <div class="bg-glow glow-2"></div>
+
+  <div class="app-container">
+    
+    <!-- Top Header & Navigation -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon">⚡</div>
+        <div class="brand-info">
+          <h1>StudySnap <span class="brand-badge-ai">AI</span></h1>
+          <p class="tagline">Transform study notes into 5–10 MCQs & Flashcards instantly</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <button type="button" id="historyBtn" class="btn-pill" title="Saved Quiz History">
+          <span class="btn-icon">📜</span> Recent Quizzes <span id="historyCountBadge" class="count-badge">0</span>
+        </button>
+
+        <button type="button" id="themeToggleBtn" class="btn-pill" title="Toggle Light/Dark Theme">
+          <span id="themeIcon">🌙</span> <span id="themeLabel">Dark</span>
+        </button>
+
+        <span id="modeBadge" class="badge badge-demo">
+          <span class="badge-dot"></span> <span id="modeText">Checking Engine...</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- Section 1: Note Input & Quiz Configuration -->
+      <section id="inputSection" class="card input-card">
+        <div class="card-header">
+          <div class="header-title-group">
+            <span class="section-icon">📝</span>
+            <h2>Paste Your Study Notes</h2>
+          </div>
+          <span class="char-count" id="charCount">0 chars</span>
+        </div>
+
+        <!-- Preset Quick Examples -->
+        <div class="preset-notes">
+          <span class="preset-label">Quick Sample Notes:</span>
+          <button type="button" class="btn-preset" data-preset="biology">🧬 Biology (Photosynthesis)</button>
+          <button type="button" class="btn-preset" data-preset="cs">💻 CS (Algorithms)</button>
+          <button type="button" class="btn-preset" data-preset="history">📜 History (Industrial Rev.)</button>
+        </div>
+
+        <textarea 
+          id="notesInput" 
+          placeholder="Paste lecture notes, textbook summaries, or key concepts here... (minimum 10 characters)"
+          rows="7"
+        ></textarea>
+
+        <!-- Generation Controls Grid -->
+        <div class="controls-grid">
+          <!-- Question Count Selector -->
+          <div class="control-group">
+            <label for="numQuestionsSelect">❓ Number of MCQs</label>
+            <select id="numQuestionsSelect" class="form-select">
+              <option value="5" selected>5 Questions</option>
+              <option value="6">6 Questions</option>
+              <option value="7">7 Questions</option>
+              <option value="8">8 Questions</option>
+              <option value="9">9 Questions</option>
+              <option value="10">10 Questions</option>
+            </select>
+          </div>
+
+          <!-- Difficulty Level Selector -->
+          <div class="control-group">
+            <label>🎯 Difficulty Level</label>
+            <div class="difficulty-options">
+              <button type="button" class="btn-diff" data-diff="easy">Easy</button>
+              <button type="button" class="btn-diff active" data-diff="medium">Medium</button>
+              <button type="button" class="btn-diff" data-diff="hard">Hard</button>
+            </div>
+          </div>
+
+          <!-- Timer Toggle -->
+          <div class="control-group checkbox-group">
+            <label class="toggle-switch">
+              <input type="checkbox" id="timerToggle">
+              <span class="toggle-slider"></span>
+            </label>
+            <span class="toggle-label">⏱️ Enable 5-Min Timer</span>
+          </div>
+        </div>
+
+        <div id="errorAlert" class="alert alert-error hidden">
+          ⚠️ <span id="errorMessage">Please paste at least 10 characters of notes to generate a quiz.</span>
+        </div>
+
+        <div class="card-footer">
+          <button id="generateBtn" class="btn btn-primary btn-hero">
+            <span class="btn-text">✨ Generate Quiz & Flashcards</span>
+            <span class="spinner hidden"></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- View Switcher Tabs (Shown after generation) -->
+      <div id="viewTabs" class="tabs-header hidden">
+        <button id="tabQuiz" class="tab-btn active">🎯 Interactive Quiz</button>
+        <button id="tabFlashcards" class="tab-btn">🎴 Study Flashcards (<span id="flashcardCountBadge">0</span>)</button>
+      </div>
+
+      <!-- Section 2: Interactive Quiz Play -->
+      <section id="quizSection" class="card quiz-card hidden">
+        
+        <!-- Quiz Header & Progress Bar -->
+        <div class="quiz-header">
+          <div class="quiz-meta">
+            <span class="question-tracker">Question <span id="currentQIndex">1</span> of <span id="totalQCount">5</span></span>
+            
+            <div class="quiz-indicators">
+              <span id="timerDisplay" class="timer-badge hidden">⏱️ 05:00</span>
+              <span id="quizModeIndicator" class="sub-badge">AI Generated</span>
+            </div>
+          </div>
+
+          <div class="progress-bar-track">
+            <div id="progressBarFill" class="progress-bar-fill" style="width: 20%;"></div>
+          </div>
+        </div>
+
+        <!-- Question Body -->
+        <div class="question-container">
+          <h3 id="questionText" class="question-title">Loading Question...</h3>
+          
+          <div id="optionsContainer" class="options-grid">
+            <!-- Options populated dynamically by JS -->
+          </div>
+
+          <!-- Explanation box shown post-answer -->
+          <div id="explanationBox" class="explanation-box hidden">
+            <h4>💡 Explanation:</h4>
+            <p id="explanationText"></p>
+          </div>
+        </div>
+
+        <!-- Quiz Navigation Controls -->
+        <div class="quiz-actions">
+          <button id="nextBtn" class="btn btn-secondary btn-nav" disabled>
+            Next Question ➡️
+          </button>
+        </div>
+      </section>
+
+      <!-- Section 3: Flashcards View -->
+      <section id="flashcardsSection" class="card flashcards-card hidden">
+        <div class="flashcards-header">
+          <div class="header-title-group">
+            <span class="section-icon">🎴</span>
+            <h3>Note Flashcards</h3>
+          </div>
+          <span class="fc-tracker">Card <span id="fcCurrentIndex">1</span> of <span id="fcTotalCount">5</span></span>
+        </div>
+
+        <div class="flashcard-container">
+          <div id="flashcardElement" class="flashcard">
+            <div class="flashcard-inner">
+              <div class="flashcard-front">
+                <span class="fc-side-label">FRONT (Question / Concept)</span>
+                <p id="fcFrontText">Loading concept...</p>
+                <span class="fc-hint">👇 Click card to flip</span>
+              </div>
+              <div class="flashcard-back">
+                <span class="fc-side-label">BACK (Answer / Explanation)</span>
+                <p id="fcBackText">Loading answer...</p>
+                <span class="fc-hint">👆 Click card to flip back</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flashcard-controls">
+          <button id="fcPrevBtn" class="btn btn-secondary">⬅️ Previous</button>
+          <button id="fcFlipBtn" class="btn btn-primary">🔄 Flip Card</button>
+          <button id="fcNextBtn" class="btn btn-secondary">Next ➡️</button>
+        </div>
+      </section>
+
+      <!-- Section 4: Final Score Summary -->
+      <section id="resultsSection" class="card results-card hidden">
+        <div class="results-header">
+          <div class="score-circle-outer">
+            <div class="score-circle-inner">
+              <span id="scorePercentage" class="score-percent">0%</span>
+              <span class="score-ratio"><span id="correctScore">0</span> / <span id="totalScoreCount">5</span> Correct</span>
+            </div>
+          </div>
+
+          <h2 id="resultTitle">Quiz Completed!</h2>
+          <p id="resultSubtitle">Here is your study performance breakdown.</p>
+        </div>
+
+        <!-- Comprehensive Score Stats -->
+        <div class="score-breakdown">
+          <div class="stat-card stat-correct">
+            <span class="stat-icon">✅</span>
+            <div class="stat-data">
+              <span class="stat-value" id="statCorrect">0</span>
+              <span class="stat-label">Correct Answers</span>
+            </div>
+          </div>
+
+          <div class="stat-card stat-incorrect">
+            <span class="stat-icon">❌</span>
+            <div class="stat-data">
+              <span class="stat-value" id="statIncorrect">0</span>
+              <span class="stat-label">Incorrect Answers</span>
+            </div>
+          </div>
+
+          <div class="stat-card stat-accuracy">
+            <span class="stat-icon">📊</span>
+            <div class="stat-data">
+              <span class="stat-value" id="statAccuracy">0%</span>
+              <span class="stat-label">Accuracy Score</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="results-actions">
+          <button id="retakeBtn" class="btn btn-secondary">🔄 Retake Full Quiz</button>
+          <button id="retryIncorrectBtn" class="btn btn-warning hidden">🎯 Retry Incorrect Only</button>
+          <button id="viewFcFromResultsBtn" class="btn btn-secondary">🎴 Study Flashcards</button>
+          <button id="newQuizBtn" class="btn btn-primary">📝 Paste New Notes</button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Recent Quizzes Modal / Drawer -->
+    <div id="historyModal" class="modal-overlay hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="header-title-group">
+            <span class="section-icon">📜</span>
+            <h3>Saved Recent Quizzes</h3>
+          </div>
+          <button type="button" id="closeHistoryBtn" class="modal-close-btn">&times;</button>
+        </div>
+        <div id="historyList" class="history-list">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>StudySnap AI &bull; Built with FastAPI & Vanilla JavaScript</p>
+    </footer>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
