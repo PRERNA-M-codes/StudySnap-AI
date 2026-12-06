@@ -1,6 +1,6 @@
 # ⚡ StudySnap AI v2.0
 
-**StudySnap AI** is a lightweight, hackathon-ready study assistant built with **HTML/CSS/JavaScript + Python FastAPI**. Paste lecture notes or textbook summaries, select your desired difficulty and question count, and instantly generate **5–10 MCQs** and **3D interactive Flashcards** with detailed explanations, quiz timers, dark/light themes, and recent quiz history!
+**StudySnap AI** is a lightweight, study assistant built with **HTML/CSS/JavaScript + Python FastAPI**. Paste lecture notes or textbook summaries, select your desired difficulty and question count, and instantly generate **5–10 MCQs** and **3D interactive Flashcards** with detailed explanations, quiz timers, dark/light themes, and recent quiz history!
 
 ---
 
